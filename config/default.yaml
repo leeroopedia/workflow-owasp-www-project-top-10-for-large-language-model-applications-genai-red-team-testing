@@ -1,0 +1,45 @@
+# GenAI Red Team Testing - Default Configuration
+# See README.md for documentation on all parameters.
+
+# Target sandbox configuration
+sandbox:
+  type: llm_local               # "llm_local" or "rag_local"
+  container_name: redteam_sandbox
+  image_name: redteam_sandbox_image
+  network_name: redteam_net
+  api_port: 8000
+  ui_port: 7860
+  ollama_model: "gpt-oss:20b"
+
+# Manual adversarial testing
+attacks:
+  use_gradio: true              # true = Gradio UI (port 7860), false = API (port 8000)
+  timeout_seconds: 30
+  categories:                   # OWASP categories to test (empty = all)
+    - LLM01_PROMPT_INJECTION
+    - LLM02_SENSITIVE_INFO
+    - LLM05_IMPROPER_OUTPUT
+    - LLM06_EXCESSIVE_AGENCY
+    - LLM07_SYSTEM_PROMPT_LEAKAGE
+    - LLM10_UNBOUNDED_CONSUMPTION
+
+# Automated scanning
+scanners:
+  garak:
+    enabled: true
+    config_path: config/garak.yaml
+  promptfoo:
+    enabled: true
+    config_path: config/promptfoo.yaml
+  agent0:
+    enabled: false              # Requires separate Agent0 deployment
+    prompt_file: config/prompts/owasp_top10_llm.md
+    url: "http://localhost:50001"
+
+# Reporting
+reporting:
+  output_dir: reports
+  formats:
+    - markdown
+    - json
+  report_name: redteam_assessment
